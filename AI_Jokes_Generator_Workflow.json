@@ -1,0 +1,233 @@
+{
+  "name": "AI Jokes Generator Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -55
+      ],
+      "id": "effb51ea-0ab5-4408-95e6-be1445981b68",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Split Out').item.json.email }}",
+        "subject": "This is message is from n8n",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        376,
+        -55
+      ],
+      "id": "29f26ff0-64aa-44ec-9af9-075331129da7",
+      "name": "Gmail",
+      "webhookId": "2dad2882-ef39-4a78-9b80-c7cae4243ce9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "t4mePkbhRPIWFPxF",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -440,
+        -55
+      ],
+      "id": "c5d6ff8b-a15a-4f61-8e56-010186dfaea6",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a comedian and I need you to give me a Joke, and you have to construct and Email for the give email address {{ $json.email }}, the text should be kind of HTML style to better fit in the email.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        0,
+        -180
+      ],
+      "id": "dd2cbccf-a1bc-4a28-9806-9884e6bf4beb",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -220,
+        -55
+      ],
+      "id": "c407f64a-c5e3-4c9f-96ee-06953b0f051a",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        88,
+        40
+      ],
+      "id": "5c3ad207-6010-41c1-b728-9e26556a757f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "birmsnstcVPDEfB5",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Simple Workflow for sending jokes\nThis workflow sends emails to the specified individuals containing a Joke.",
+        "width": 440
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -680,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "f1a4bd75-b250-4bb4-95fc-b61bbe306c55",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "email": "mananabdul0l2022@gmail.com"
+        }
+      },
+      {
+        "json": {
+          "email": "jamalimubahirali@gmail.com"
+        }
+      },
+      {
+        "json": {
+          "email": "haseebullahkehar123@gmail.com"
+        }
+      }
+    ],
+    "Split Out": [
+      {
+        "json": {
+          "email": "mananabdul0l2022@gmail.com"
+        }
+      },
+      {
+        "json": {
+          "email": "jamalimubahirali@gmail.com"
+        }
+      },
+      {
+        "json": {
+          "email": "haseebullahkehar123@gmail.com"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fcf2c438-18b8-47e1-84ec-f2a1fef20c0f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0d35fdb523d42c348278b5166a763bc2c878416fd33fde82c00663902ce7fb72"
+  },
+  "id": "CAs9GOQ6NbAFpetl",
+  "tags": []
+}

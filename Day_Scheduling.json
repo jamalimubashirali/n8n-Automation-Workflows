@@ -1,0 +1,206 @@
+{
+  "name": "Day Scheduling",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "Day Planner",
+        "formDescription": "This is a simple workflow that takes input from the User and plans their day.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Plans for the ",
+              "placeholder": "Please add the brief description of the perfect day",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Date",
+              "fieldType": "date",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Get Your Day Plan"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c7ea2f24-679f-46db-9de6-dbfbfcd45012",
+      "name": "On form submission",
+      "webhookId": "9e6dd204-72ba-4b93-92c4-641598636854",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "mSoQ79e6SpnaLISK",
+          "name": "Username & Password Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is my day's description {{ $json['Plans for the ']}} and this is the day I want {{ $json.Date }} plan for ",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a smart day planning assistant integrated into an automation system. The user will provide a natural language description of their day, including any tasks, meetings, goals, breaks, or events. Your job is to extract and return a structured list of time-bound tasks in strict JSON format, optimized for automation tools like n8n.  For each task, return:  \"title\": Short name of the task  \"description\": Detailed explanation of the task  \"start_time\": Estimated start time in 24-hour format \"HH:MM\"  \"end_time\": Estimated end time in 24-hour format \"HH:MM\"  Rules:  If the input does not specify exact times, infer logical time slots based on phrases like \"morning\", \"after lunch\", \"evening\", etc.  Space out tasks logically without overlap unless explicitly stated.  Return only the raw JSON (no explanation or markdown).  Make sure all fields are strings and keys use snake_case (for easier n8n parsing).  Set \"date\" as today's date in \"YYYY-MM-DD\" format.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        260,
+        0
+      ],
+      "id": "b7a17853-3dda-4b62-8177-e3820d9173c1",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        360,
+        280
+      ],
+      "id": "5aadf660-2d05-45e0-b9b3-072ec11f107c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "AdcY9wg0lq3eROXV",
+          "name": "My Gemini Credentials"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nreturn JSON.parse($input.first().json.text);\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        0
+      ],
+      "id": "7de9e878-791f-49ee-81f9-033308486255",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "jamalimubashirali@gmail.com",
+          "mode": "list",
+          "cachedResultName": "jamalimubashirali@gmail.com"
+        },
+        "start": "={{ $json.date + 'T' + $json.start_time + ':00+00:00' }}",
+        "end": "={{ $json.date + 'T' + $json.end_time + ':00+00:00' }}",
+        "additionalFields": {
+          "description": "={{ $json.description }}",
+          "summary": "={{ $json.title }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        900,
+        0
+      ],
+      "id": "0afd38a9-9525-4724-a9a8-c549b1b73668",
+      "name": "Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "BE3wuLVrd5YypxWz",
+          "name": "Google Calendar Credentials "
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Plans for the ": "Today I have to complete my course of n8n and have to work on the my final year project",
+          "Date": "2025-06-25",
+          "submittedAt": "2025-06-25T11:39:43.366+05:00",
+          "formMode": "test"
+        }
+      }
+    ],
+    "Basic LLM Chain": [
+      {
+        "json": {
+          "text": "[\n  {\n    \"title\": \"Complete n8n Course\",\n    \"description\": \"Dedicate time to finish the remaining modules and lessons of the n8n course.\",\n    \"start_time\": \"09:00\",\n    \"end_time\": \"12:30\",\n    \"date\": \"2025-06-25\"\n  },\n  {\n    \"title\": \"Work on Final Year Project\",\n    \"description\": \"Focus on making significant progress on the final year project, tackling key tasks and deliverables.\",\n    \"start_time\": \"13:30\",\n    \"end_time\": \"17:00\",\n    \"date\": \"2025-06-25\"\n  }\n]"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7390a0d1-e195-47e1-8f4e-6498e375e045",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0d35fdb523d42c348278b5166a763bc2c878416fd33fde82c00663902ce7fb72"
+  },
+  "id": "ABzTEurfBRcKdIt1",
+  "tags": []
+}
